@@ -21,6 +21,7 @@ import { FloppyDisk } from "@gravity-ui/icons";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
+import { FaGoogle } from "react-icons/fa6";
 const SigninPage = () => {
   const route = useRouter();
   const onSubmit = async (e) => {
@@ -28,14 +29,17 @@ const SigninPage = () => {
     const email = e.target.email.value;
     const password = e.target.password.value;
 
-    const { data, error } = await authClient.signIn.email(
-      {
-        email,
-        password,
-        callbackURL: "/",
-      }
-    );
-    console.log({ data, error });
+    const { data, error } = await authClient.signIn.email({
+      email,
+      password,
+      callbackURL: "/",
+    });
+  };
+
+  const handleGoogleSignIn = async () => {
+    await authClient.signIn.social({
+      provider: "google",
+    });
   };
   return (
     <div className="bg-[#F6EEE1] flex gap-40">
@@ -88,14 +92,12 @@ const SigninPage = () => {
             </Fieldset.Legend>
             <Description>Log in to your Terra Atelier account.</Description>
             <FieldGroup>
-              
               <TextField isRequired name="email" type="email">
                 <Label>Email address</Label>
                 <Input placeholder="john@example.com" />
                 <FieldError />
               </TextField>
-              
-              
+
               <TextField
                 isRequired
                 minLength={8}
@@ -124,12 +126,26 @@ const SigninPage = () => {
               </div>
             </FieldGroup>
             <Fieldset.Actions>
-              <Button
-                className={"w-full bg-[#B5532F] hover:bg-[#994628]"}
-                type="submit"
-              >
-                Log in
-              </Button>
+              <div className="flex justify-between w-full flex-col ">
+                <Button
+                  className={"w-full bg-[#B5532F] hover:bg-[#994628]"}
+                  type="submit"
+                >
+                  Log in
+                </Button>
+                <div className="text-center">
+                  <p>or</p>
+                </div>
+                <Button
+                  className={"w-full bg-[#B5532F] hover:bg-[#994628]"}
+                  type="submit"
+                  onClick={handleGoogleSignIn}
+                >
+                  {" "}
+                  <FaGoogle />
+                  Log in with Google
+                </Button>
+              </div>
             </Fieldset.Actions>
           </Fieldset>
           <p className="text-center mt-5 text-sm">
