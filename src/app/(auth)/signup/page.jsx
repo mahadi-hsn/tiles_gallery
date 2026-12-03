@@ -20,6 +20,7 @@ import {
 import { FloppyDisk } from "@gravity-ui/icons";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
 
 const SignupPage = () => {
   const lists = [
@@ -37,6 +38,7 @@ const SignupPage = () => {
     },
   ];
 
+  const route = useRouter();
   const onSubmit = async (e) => {
     e.preventDefault();
     const name = e.target.name.value;
@@ -45,13 +47,21 @@ const SignupPage = () => {
     const image = e.target.image.value;
     const phone = e.target.phone.value;
 
-    const { data, error } = await authClient.signUp.email({
+    const { data, error } = await authClient.signUp.email(
+      {
         name,
         email,
         password,
         image,
-    });
-    console.log({data , error});
+        phone,
+      },
+      {
+        onSuccess: () => {
+          route.push("/signin");
+        },
+      },
+    );
+    console.log({ data, error });
   };
   return (
     <div className="bg-[#F6EEE1] flex gap-40">

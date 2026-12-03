@@ -1,9 +1,11 @@
+import dns from "node:dns/promises";
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
-const client = new MongoClient(process.env.MONGODB_URL);
-const db = client.db("Tiles Gallery");
+const client = new MongoClient(process.env.MONGODB_URI);
+const db = client.db('tiles_gallery');
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
