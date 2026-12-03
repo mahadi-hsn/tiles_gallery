@@ -1,3 +1,4 @@
+"use client";
 import Image from "next/image";
 import React from "react";
 import logo from "@/Assets/logo.png";
@@ -5,6 +6,9 @@ import Link from "next/link";
 import { CiSearch, CiUser } from "react-icons/ci";
 import { IoBagOutline } from "react-icons/io5";
 import Navlink from "./Navlink";
+import { Button } from "@heroui/react";
+import { authClient } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
 const Navbar = () => {
   const navItems = [
     {
@@ -28,7 +32,19 @@ const Navbar = () => {
       path: "/showroom",
     },
   ];
-
+  const { data: session } = authClient.useSession();
+  const user = session;
+  console.log(user?.user);
+  const router = useRouter();
+  const handleSignout = async () => {
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          router.push("/signin"); // redirect to login page
+        },
+      },
+    });
+  };
   return (
     <div className="border-b">
       <p className="bg-[#5C6B50] text-center text-white p-2 text-sm">
@@ -53,10 +69,24 @@ const Navbar = () => {
           </div>
         </div>
 
-        <div className="flex gap-4 text-xl font-bold">
+        <div className="flex items-center gap-4 text-xl font-bold">
           <CiSearch />
           <CiUser />
           <IoBagOutline />
+          <p className="font-normal">{user?.user.name}</p>
+          {user ? (
+            <Button
+              onClick={handleSignout}
+              className={
+                "hover:bg-[#B5532F] hover:text-white transition-colors duration-500 border-[#B5532F] text-[#B5532F] "
+              }
+              variant="outline"
+            >
+              Sign out
+            </Button>
+          ) : (
+            ""
+          )}
         </div>
       </div>
     </div>
